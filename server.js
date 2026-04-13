@@ -1,14 +1,13 @@
-const express = require("express");
-const cors = require("cors");
-const nodemailer = require("nodemailer");
+const express = require("express")
+const cors = require("cors")
+const nodemailer = require("nodemailer")
 
-const app = express();
-const PORT = 5000;
+const app = express()
 
-app.use(cors());
-app.use(express.json());
+app.use(cors())
+app.use(express.json())
 
-// Zoho Mail transporter
+// Zoho Mail SMTP transporter
 const transporter = nodemailer.createTransport({
   host: "smtp.zoho.in",
   port: 465,
@@ -17,15 +16,27 @@ const transporter = nodemailer.createTransport({
     user: "saumyadeephere@zohomail.in",
     pass: "Y8X2 Qgws 22WL"
   }
-});
+})
 
+// Health route (helps Render + browser testing)
+app.get("/", (req, res) => {
+  res.send("Portfolio backend is running successfully 🚀")
+})
+
+// Contact route
 app.post("/contact", async (req, res) => {
-  const { name, email, message } = req.body;
-
   try {
+    const { name, email, message } = req.body
+
+    if (!name || !email || !message) {
+      return res.status(400).json({
+        message: "All fields are required"
+      })
+    }
+
     await transporter.sendMail({
-      from: "saumyadeephere@zohomail.in",
-      to: "saumyadeephere@zohomail.in",
+      from: process.env.EMAIL_USER,
+      to: process.env.EMAIL_USER,
       subject: `Portfolio Contact from ${name}`,
       html: `
         <h2>New Portfolio Message</h2>
@@ -34,15 +45,22 @@ app.post("/contact", async (req, res) => {
         <p><strong>Message:</strong></p>
         <p>${message}</p>
       `
-    });
+    })
 
-    res.json({ success: true, message: "Thank you. Message sent successfully!" });
+    res.status(200).json({
+      message: "Thank You. Message sent successfully!"
+    })
   } catch (error) {
-    console.error("Mail Error:", error);
-    res.status(500).json({ success: false, message: "Sorry. Message sending failed." });
+    console.error("Mail Error:", error)
+
+    res.status(500).json({
+      message: "Sorry. Message sending failed."
+    })
   }
-});
+})
+
+const PORT = process.env.PORT || 5000
 
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+  console.log(`Server running on port ${PORT}`)
+})
