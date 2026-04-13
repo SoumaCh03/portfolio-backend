@@ -13,9 +13,12 @@ const transporter = nodemailer.createTransport({
   port: 465,
   secure: true,
   auth: {
-    user: "saumyadeephere@zohomail.in",
-    pass: "Y8X2 Qgws 22WL"
-  }
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  },
+  connectionTimeout: 15000,
+  greetingTimeout: 15000,
+  socketTimeout: 15000
 })
 
 // Health route (helps Render + browser testing)
